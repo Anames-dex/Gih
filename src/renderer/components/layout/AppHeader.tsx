@@ -94,14 +94,14 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
   const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad|iPod/.test(navigator.userAgent)
 
   return (
-    <header className="h-12 bg-surface border-b border-surface-border flex items-center justify-between px-3 select-none shrink-0" style={{ WebkitAppRegion: 'drag' } as any}>
+    <header className="h-12 bg-surface border-b border-surface-border flex items-center justify-between gap-2 px-3 select-none shrink-0" style={{ WebkitAppRegion: 'drag' } as any}>
       {/* Left: App Brand & Repository Switcher */}
-      <div className={`flex items-center gap-3 ${isMac ? 'pl-20' : ''}`} style={{ WebkitAppRegion: 'no-drag' } as any}>
-        <div className="flex items-center pr-3 border-r border-surface-border">
+      <div className={`flex items-center gap-2 min-w-0 shrink ${isMac ? 'pl-20' : ''}`} style={{ WebkitAppRegion: 'no-drag' } as any}>
+        <div className="hidden sm:flex items-center pr-2 border-r border-surface-border shrink-0">
           <img
             src="/logo.png"
             alt="Gih"
-            className="h-9 w-auto object-contain drop-shadow select-none cursor-pointer active:scale-95 transition-transform"
+            className="h-8 w-auto object-contain drop-shadow select-none cursor-pointer active:scale-95 transition-transform"
             title="Gih"
           />
         </div>
@@ -327,21 +327,21 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
         {remoteInfo && (
           <button
             onClick={() => onOpenRemoteUrl?.(remoteInfo.webUrl)}
-            className="flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-subtle hover:bg-surface-hover active:scale-95 border border-surface-border text-xs text-slate-300 font-medium transition-all shadow-sm"
+            className="hidden md:flex items-center gap-1.5 px-2 py-0.5 rounded bg-surface-subtle hover:bg-surface-hover active:scale-95 border border-surface-border text-xs text-slate-300 font-medium transition-all shadow-sm shrink-0"
             title={`Open ${remoteInfo.name} repository in default browser`}
           >
             <ExternalLink className="w-3 h-3 text-sky-400" />
-            <span className="capitalize">{remoteInfo.name}</span>
+            <span className="capitalize hidden xl:inline">{remoteInfo.name}</span>
           </button>
         )}
       </div>
 
       {/* Center: Quick Action Toolbar */}
-      <div className="flex items-center gap-1.5" style={{ WebkitAppRegion: 'no-drag' } as any}>
+      <div className="flex items-center gap-1 min-w-0 shrink" style={{ WebkitAppRegion: 'no-drag' } as any}>
         <button
           onClick={onFetch}
           disabled={isFetching}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
+          className="flex items-center gap-1.5 px-2 xl:px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
           title="Fetch from all remotes"
         >
           {isFetching ? (
@@ -349,13 +349,13 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           ) : (
             <RefreshCw className="w-3.5 h-3.5 text-sky-400" />
           )}
-          <span>{isFetching ? 'Fetching...' : 'Fetch'}</span>
+          <span className="hidden lg:inline">{isFetching ? 'Fetching...' : 'Fetch'}</span>
         </button>
 
         <button
           onClick={onPull}
           disabled={isPulling}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
+          className="flex items-center gap-1.5 px-2 xl:px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
           title="Pull from upstream"
         >
           {isPulling ? (
@@ -363,7 +363,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           ) : (
             <ArrowDown className="w-3.5 h-3.5 text-emerald-400" />
           )}
-          <span>{isPulling ? 'Pulling...' : 'Pull'}</span>
+          <span className="hidden lg:inline">{isPulling ? 'Pulling...' : 'Pull'}</span>
         </button>
 
         {/* Push Split Button (Standard vs Force-with-lease) */}
@@ -371,7 +371,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <button
             onClick={() => onPush(false)}
             disabled={isPushing}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-l-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
+            className="flex items-center gap-1.5 px-2 xl:px-3 py-1.5 rounded-l-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
             title="Push commits to upstream"
           >
             {isPushing ? (
@@ -379,7 +379,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             ) : (
               <ArrowUp className="w-3.5 h-3.5 text-indigo-400" />
             )}
-            <span>{isPushing ? 'Pushing...' : 'Push'}</span>
+            <span className="hidden lg:inline">{isPushing ? 'Pushing...' : 'Push'}</span>
           </button>
           <button
             type="button"
@@ -443,17 +443,17 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
 
         <button
           onClick={onNewBranch}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all border border-transparent hover:border-surface-border/50"
+          className="flex items-center gap-1.5 px-2 xl:px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all border border-transparent hover:border-surface-border/50"
           title="Create new branch"
         >
           <GitBranch className="w-3.5 h-3.5 text-amber-400" />
-          <span>Branch</span>
+          <span className="hidden lg:inline">Branch</span>
         </button>
 
         <button
           onClick={onStash}
           disabled={isStashing}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
+          className="flex items-center gap-1.5 px-2 xl:px-3 py-1.5 rounded-md text-xs font-medium text-slate-300 hover:text-white hover:bg-surface-hover active:scale-95 transition-all disabled:opacity-50 border border-transparent hover:border-surface-border/50"
           title="Stash uncommitted changes"
         >
           {isStashing ? (
@@ -461,20 +461,20 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           ) : (
             <Archive className="w-3.5 h-3.5 text-purple-400" />
           )}
-          <span>{isStashing ? 'Stashing...' : 'Stash'}</span>
+          <span className="hidden lg:inline">{isStashing ? 'Stashing...' : 'Stash'}</span>
         </button>
       </div>
 
       {/* Right: Command Palette & Terminal Toggle (leaving room for Windows window control buttons) */}
-      <div className={`flex items-center gap-2 ${isMac ? 'pr-4' : 'pr-32'}`} style={{ WebkitAppRegion: 'no-drag' } as any}>
+      <div className={`flex items-center gap-1.5 shrink-0 ${isMac ? 'pr-4' : 'pr-32'}`} style={{ WebkitAppRegion: 'no-drag' } as any}>
         <button
           onClick={onOpenCommandPalette}
-          className="flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-subtle hover:bg-surface-hover active:scale-95 border border-surface-border text-xs text-slate-400 transition-all shadow-sm"
+          className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-surface-subtle hover:bg-surface-hover active:scale-95 border border-surface-border text-xs text-slate-400 transition-all shadow-sm"
           title={`Open Command Palette (${isMac ? '⌘K' : 'Ctrl+K'})`}
         >
           <Search className="w-3.5 h-3.5 text-slate-400" />
-          <span className="hidden sm:inline">Commands</span>
-          <kbd className="px-1 py-0.2 rounded bg-surface-border text-[10px] text-slate-400 font-mono">
+          <span className="hidden 2xl:inline">Commands</span>
+          <kbd className="hidden xl:inline px-1 py-0.2 rounded bg-surface-border text-[10px] text-slate-400 font-mono">
             {isMac ? '⌘K' : 'Ctrl+K'}
           </kbd>
         </button>
