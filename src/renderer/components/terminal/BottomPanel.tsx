@@ -14,6 +14,7 @@ import {
 interface BottomPanelProps {
   height?: number
   isOpen: boolean
+  isDragging?: boolean
   onClose: () => void
   commandHistory: CommandLogEntry[]
   onExecCommand: (commandStr: string) => Promise<void>
@@ -25,6 +26,7 @@ interface BottomPanelProps {
 export const BottomPanel: React.FC<BottomPanelProps> = ({
   height = 260,
   isOpen,
+  isDragging = false,
   onClose,
   commandHistory,
   onExecCommand,
@@ -75,12 +77,12 @@ export const BottomPanel: React.FC<BottomPanelProps> = ({
     }
   }
 
-  if (!isOpen) return null
-
   return (
     <div
-      className="bg-surface border-t border-surface-border flex flex-col shrink-0 select-none"
-      style={{ height: `${height}px` }}
+      className={`bg-surface flex flex-col shrink-0 select-none overflow-hidden ${
+        isOpen ? 'border-t border-surface-border opacity-100' : 'opacity-0 pointer-events-none border-t-0'
+      } ${isDragging ? 'transition-none' : 'transition-[height,opacity] duration-200 ease-out'}`}
+      style={{ height: isOpen ? `${height}px` : '0px' }}
     >
       {/* Panel Tab Bar */}
       <div className="h-9 bg-surface-subtle border-b border-surface-border flex items-center justify-between px-3">

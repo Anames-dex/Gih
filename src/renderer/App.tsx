@@ -10,7 +10,7 @@ import type {
   RecentRepository,
   RemoteProgressEvent
 } from '../shared/types'
-import { FolderGit2, AlertTriangle, CheckCircle2, XCircle, Clock, ExternalLink, RotateCcw, FileDiff, Tag, Copy, Check, X } from 'lucide-react'
+import { FolderGit2, AlertTriangle, CheckCircle2, XCircle, Clock, ExternalLink, RotateCcw, FileDiff, Tag, Copy, Check, X, ChevronLeft, ChevronRight, ChevronUp } from 'lucide-react'
 import { AppHeader } from './components/layout/AppHeader'
 import { Sidebar } from './components/layout/Sidebar'
 import { CommitGraph } from './components/graph/CommitGraph'
@@ -109,6 +109,7 @@ export const App: React.FC = () => {
   const isDraggingSidebar = useRef(false)
   const isDraggingStaging = useRef(false)
   const isDraggingBottom = useRef(false)
+  const [activeDragPanel, setActiveDragPanel] = useState<'sidebar' | 'staging' | 'bottom' | null>(null)
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -116,6 +117,7 @@ export const App: React.FC = () => {
         if (e.clientX < 100) {
           setIsSidebarCollapsed(true)
           isDraggingSidebar.current = false
+          setActiveDragPanel(null)
           document.body.style.cursor = 'default'
           return
         }
@@ -125,6 +127,7 @@ export const App: React.FC = () => {
         if (nextWidth < 140) {
           setIsStagingCollapsed(true)
           isDraggingStaging.current = false
+          setActiveDragPanel(null)
           document.body.style.cursor = 'default'
           return
         }
@@ -134,6 +137,7 @@ export const App: React.FC = () => {
         if (nextHeight < 75) {
           setIsTerminalOpen(false)
           isDraggingBottom.current = false
+          setActiveDragPanel(null)
           document.body.style.cursor = 'default'
           return
         }
@@ -145,6 +149,7 @@ export const App: React.FC = () => {
       isDraggingSidebar.current = false
       isDraggingStaging.current = false
       isDraggingBottom.current = false
+      setActiveDragPanel(null)
       document.body.style.cursor = 'default'
     }
 
@@ -1883,13 +1888,14 @@ export const App: React.FC = () => {
       ) : (
         <div className="flex-1 flex overflow-hidden relative">
           <div
-            className={
+            style={{ width: isSidebarCollapsed ? 0 : sidebarWidth }}
+            className={`h-full flex shrink-0 relative overflow-hidden ${
+              activeDragPanel === 'sidebar' ? 'transition-none' : 'transition-[width,opacity] duration-200 ease-out'
+            } ${
               isSidebarCollapsed
-                ? 'hidden'
-                : `h-full flex shrink-0 relative transition-all ${
-                    activePane === 'sidebar' ? 'ring-1 ring-inset ring-sky-500/50' : ''
-                  }`
-            }
+                ? 'opacity-0 pointer-events-none'
+                : `opacity-100 ${activePane === 'sidebar' ? 'ring-1 ring-inset ring-sky-500/50' : ''}`
+            }`}
             onMouseDown={() => setActivePane('sidebar')}
           >
             <Sidebar
@@ -1929,15 +1935,25 @@ export const App: React.FC = () => {
             />
           </div>
 
-          {/* Drag Splitter: Sidebar -> Graph */}
-          {!isSidebarCollapsed && (
+          {/* Drag Splitter: Sidebar -> Graph (or Edge Handle when collapsed) */}
+          {isSidebarCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setIsSidebarCollapsed(false)}
+              className="w-5 h-full z-20 bg-surface/80 hover:bg-surface-hover border-r border-surface-border flex flex-col items-center justify-center text-slate-400 hover:text-sky-300 transition-colors shrink-0 group"
+              title="Expand Sidebar (Branches & Files)"
+            >
+              <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </button>
+          ) : (
             <div
               onMouseDown={() => {
                 isDraggingSidebar.current = true
+                setActiveDragPanel('sidebar')
                 document.body.style.cursor = 'col-resize'
               }}
               className="w-1 hover:w-1.5 z-20 cursor-col-resize hover:bg-brand active:bg-brand transition-colors bg-surface-border/60 select-none shrink-0"
-              title="Drag to resize sidebar"
+              title="Drag to resize sidebar (drag to left edge to minimize)"
             />
           )}
 
@@ -2047,26 +2063,37 @@ export const App: React.FC = () => {
             )}
           </main>
 
-          {/* Drag Splitter: Graph -> Staging */}
-          {!isStagingCollapsed && (
+          {/* Drag Splitter: Graph -> Staging (or Edge Handle when collapsed) */}
+          {isStagingCollapsed ? (
+            <button
+              type="button"
+              onClick={() => setIsStagingCollapsed(false)}
+              className="w-5 h-full z-20 bg-surface/80 hover:bg-surface-hover border-l border-surface-border flex flex-col items-center justify-center text-slate-400 hover:text-sky-300 transition-colors shrink-0 group"
+              title="Expand Staging & Inspector Panel"
+            >
+              <ChevronLeft className="w-3.5 h-3.5 group-hover:-translate-x-0.5 transition-transform" />
+            </button>
+          ) : (
             <div
               onMouseDown={() => {
                 isDraggingStaging.current = true
+                setActiveDragPanel('staging')
                 document.body.style.cursor = 'col-resize'
               }}
               className="w-1 hover:w-1.5 z-20 cursor-col-resize hover:bg-brand active:bg-brand transition-colors bg-surface-border/60 select-none shrink-0"
-              title="Drag to resize staging panel"
+              title="Drag to resize staging panel (drag to right edge to minimize)"
             />
           )}
 
           <div
-            className={
+            style={{ width: isStagingCollapsed ? 0 : stagingWidth }}
+            className={`h-full flex shrink-0 relative overflow-hidden ${
+              activeDragPanel === 'staging' ? 'transition-none' : 'transition-[width,opacity] duration-200 ease-out'
+            } ${
               isStagingCollapsed
-                ? 'hidden'
-                : `h-full flex shrink-0 relative transition-all ${
-                    activePane === 'staging' ? 'ring-1 ring-inset ring-sky-500/50' : ''
-                  }`
-            }
+                ? 'opacity-0 pointer-events-none'
+                : `opacity-100 ${activePane === 'staging' ? 'ring-1 ring-inset ring-sky-500/50' : ''}`
+            }`}
             onMouseDown={() => setActivePane('staging')}
           >
             <StagingArea
@@ -2114,28 +2141,43 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Drag Splitter: Workspace -> Bottom Dock */}
-      {isTerminalOpen && (
+      {/* Drag Splitter: Workspace -> Bottom Dock (or Edge Handle when closed) */}
+      {isTerminalOpen ? (
         <div
           onMouseDown={() => {
             isDraggingBottom.current = true
+            setActiveDragPanel('bottom')
             document.body.style.cursor = 'row-resize'
           }}
           className="h-1 hover:h-1.5 z-20 cursor-row-resize hover:bg-brand active:bg-brand transition-colors bg-surface-border/60 select-none shrink-0"
-          title="Drag to resize terminal panel"
+          title="Drag to resize terminal panel (drag down to close)"
         />
+      ) : (
+        <button
+          type="button"
+          onClick={() => {
+            setIsTerminalOpen(true)
+            setActivePane('terminal')
+          }}
+          className="h-5 w-full z-20 bg-surface/80 hover:bg-surface-hover border-t border-surface-border flex items-center justify-center gap-1.5 text-[10px] text-slate-400 hover:text-sky-300 transition-colors shrink-0 group"
+          title="Open Terminal & Visual Shell (Ctrl+J)"
+        >
+          <ChevronUp className="w-3 h-3 group-hover:-translate-y-0.5 transition-transform" />
+          <span className="font-mono">Terminal (Ctrl+J)</span>
+        </button>
       )}
 
       {/* Collapsible Bottom Panel */}
       <div
         className={`relative transition-all ${
-          activePane === 'terminal' ? 'ring-1 ring-inset ring-sky-500/50' : ''
+          isTerminalOpen && activePane === 'terminal' ? 'ring-1 ring-inset ring-sky-500/50' : ''
         }`}
         onMouseDown={() => setActivePane('terminal')}
       >
         <BottomPanel
           height={bottomHeight}
           isOpen={isTerminalOpen}
+          isDragging={activeDragPanel === 'bottom'}
           onClose={() => setIsTerminalOpen(false)}
           commandHistory={commandHistory}
           onExecCommand={handleExecCommand}
